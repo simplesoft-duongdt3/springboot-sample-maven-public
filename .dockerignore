@@ -1,0 +1,53 @@
+# =============================================================================
+# DOCKER IGNORE FILE
+# =============================================================================
+# Các file/folder sẽ được ignore khi build Docker image.
+# Giúp:
+# - Giảm build context size → build nhanh hơn
+# - Không include files không cần thiết vào image
+# - Bảo mật: không leak sensitive files
+# =============================================================================
+
+# Build output
+target/
+*.jar
+*.war
+*.class
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+.project
+.classpath
+.settings/
+
+# Git
+.git/
+.gitignore
+
+# Docker files (không cần copy vào image)
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# Documentation
+*.md
+docs/
+
+# Logs
+*.log
+logs/
+
+# Test files (không cần trong production image)
+src/test/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temp files
+*.tmp
+*.temp

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+    <changeSet id="20260119_0900-create-todo" author="dev_a">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="todos"/></not>
+        </preConditions>
+        <sqlFile path="../sql/todo/20260119_0900-create-todo.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
+    <changeSet id="20260119_0901-insert-data" author="dev_a">
+        <sqlFile path="../sql/todo/20260119_0901-insert-data.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
+    <changeSet id="20260130_1030-add-assignee-to-todo" author="dev_c">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="todos" columnName="assignee_id"/></not>
+        </preConditions>
+        <sqlFile path="../sql/todo/20260130_1030-add-assignee-to-todo.sql" relativeToChangelogFile="true"/>
+        <rollback>
+            <sql>ALTER TABLE todos DROP COLUMN assignee_id;</sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,121 @@
+# =============================================================================
+# APPLICATION CONFIGURATION
+# =============================================================================
+# Tài liệu: https://docs.spring.io/spring-boot/docs/current/reference/html/application-properties.html
+# =============================================================================
+
+spring:
+  application:
+    name: todo-service
+
+  # ---------------------------------------------------------------------------
+  # DATABASE CONFIGURATION (PostgreSQL)
+  # ---------------------------------------------------------------------------
+  # Sử dụng environment variables để cấu hình database connection
+  # Giúp dễ dàng thay đổi config khi deploy trên các môi trường khác nhau
+  # ---------------------------------------------------------------------------
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:tododb}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+    # HikariCP Connection Pool settings
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # ---------------------------------------------------------------------------
+  # JPA/HIBERNATE CONFIGURATION
+  # ---------------------------------------------------------------------------
+  jpa:
+    hibernate:
+      # validate: Chỉ validate schema, không tự động tạo/sửa bảng
+      # Flyway sẽ quản lý schema thay vì Hibernate
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  # ---------------------------------------------------------------------------
+  # LIQUIBASE CONFIGURATION (Database Migration)
+  # ---------------------------------------------------------------------------
+  # Liquibase manages database schema changes
+  # ---------------------------------------------------------------------------
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+
+  # ---------------------------------------------------------------------------
+  # REDIS CONFIGURATION (Caching)
+  # ---------------------------------------------------------------------------
+  # Redis được sử dụng để cache data, giảm load cho database
+  # Khi một request được cache, các request tiếp theo sẽ lấy data từ Redis
+  # thay vì query database
+  # ---------------------------------------------------------------------------
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 10000ms
+
+  # ---------------------------------------------------------------------------
+  # CACHE CONFIGURATION
+  # ---------------------------------------------------------------------------
+  cache:
+    type: redis
+    redis:
+      time-to-live: 3600000 # 1 hour in milliseconds
+      cache-null-values: false
+
+# =============================================================================
+# SERVER CONFIGURATION
+# =============================================================================
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+# =============================================================================
+# ACTUATOR CONFIGURATION (Health Checks & Monitoring)
+# =============================================================================
+# Actuator cung cấp các endpoints để monitor application health
+# Ví dụ: /actuator/health, /actuator/info
+# =============================================================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# =============================================================================
+# SPRINGDOC/SWAGGER CONFIGURATION
+# =============================================================================
+# SpringDoc tự động generate Swagger UI từ code
+# Truy cập: http://localhost:8080/swagger-ui.html
+# =============================================================================
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+
+# =============================================================================
+# LOGGING CONFIGURATION
+# =============================================================================
+logging:
+  level:
+    root: INFO
+    com.example.todo: DEBUG
+    org.springframework.cache: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
